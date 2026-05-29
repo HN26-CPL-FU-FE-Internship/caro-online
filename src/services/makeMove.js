@@ -1,33 +1,97 @@
-import { doc, getDoc, updateDoc } from "firebase/firestore";
+import {
+    doc,
+    runTransaction,
+} from "firebase/firestore";
+
 import { db } from "../firebase/firebase";
-import { checkWinner } from "../utils/checkWinner";
 
-export async function makeMove(roomId, row, col, player) {
-    const roomRef = doc(db, "rooms", roomId);
+import {
+    createBoard,
+    applyMoves,
+} from "../utils/board";
 
-    const snap = await getDoc(roomRef);
+import { checkWinner }
+    from "../utils/checkWinner";
 
-    if (!snap.exists()) return;
+export async function makeMove({
+    roomId,
+    row,
+    col,
+    player,
+}) {
+    const roomRef = doc(
+        db,
+        "rooms",
+        roomId
+    );
 
-    const data = snap.data();
+    await runTransaction(
+        db,
+        async (transaction) => {
+            const snap =
+                await transaction.get(
+                    roomRef
+                );
 
-    if (data.winner) return;
+            if (!snap.exists()) {
+                throw new Error(
+                    "Room not found"
+                );
+            }
 
-    if (data.currentPlayer !== player) return;
+            const data = snap.data();
 
-    if (data.board[row][col] !== "") return;
+            if (data.winner) {
+                return;
+            }
 
-    const newBoard = data.board.map((r) => [...r]);
+            if (
+                data.currentPlayer !==
+                player
+            ) {
+                return;
+            }
 
-    newBoard[row][col] = player;
+            const key = `${row}_${col}`;
 
-    const winner = checkWinner(newBoard, row, col, player)
-        ? player
-        : null;
+            if (data.moves[key]) {
+                return;
+            }
 
-    await updateDoc(roomRef, {
-        board: newBoard,
-        currentPlayer: player === "X" ? "O" : "X",
-        winner,
-    });
+            const newMoves = {
+                ...data.moves,
+                [key]: player,
+            };
+
+            const board =
+                applyMoves(
+                    createBoard(),
+                    newMoves
+                );
+
+            const winner =
+                checkWinner(
+                    board,
+                    row,
+                    col,
+                    player
+                )
+                    ? player
+                    : null;
+
+            transaction.update(
+                roomRef,
+                {
+                    moves: newMoves,
+
+                    currentPlayer:
+                        player === "X"
+                            ? "O"
+                            : "X",
+
+                    winner,
+                }
+            );
+        }
+    );
 }

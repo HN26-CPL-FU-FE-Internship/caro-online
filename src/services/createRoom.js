@@ -1,22 +1,34 @@
-import { doc, setDoc } from "firebase/firestore";
-import { db } from "../firebase/firebase";
-import { generateRoomId } from "../utils/generateRoomId";
+import {
+    doc,
+    setDoc,
+    serverTimestamp,
+} from "firebase/firestore";
 
-export async function createRoom() {
+import { db } from "../firebase/firebase";
+
+import { generateRoomId }
+    from "../utils/generateRoomId";
+
+export async function createRoom(uid) {
     const roomId = generateRoomId();
 
-    const board = Array(30)
-        .fill(null)
-        .map(() => Array(30).fill(""));
+    await setDoc(
+        doc(db, "rooms", roomId),
+        {
+            moves: {},
 
-    await setDoc(doc(db, "rooms", roomId), {
-        board,
-        currentPlayer: "X",
-        winner: null,
-        playerX: true,
-        playerO: false,
-        createdAt: Date.now(),
-    });
+            currentPlayer: "X",
+
+            winner: null,
+
+            players: {
+                X: uid,
+                O: null,
+            },
+
+            createdAt: serverTimestamp(),
+        }
+    );
 
     return roomId;
 }

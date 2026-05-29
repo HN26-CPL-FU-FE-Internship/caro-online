@@ -1,26 +1,46 @@
 import Cell from "./Cell";
 
+import {
+    createBoard,
+    applyMoves,
+} from "../utils/board";
+
 export default function Board({
-    board,
-    onCellClick,
+    moves,
+    onMove,
 }) {
+    const board = applyMoves(
+        createBoard(),
+        moves
+    );
+
     return (
-        <div
-            className="board"
-            style={{
-                gridTemplateColumns: `repeat(${board.length}, 30px)`,
-            }}
-        >
-            {board.map((row, rowIndex) =>
-                row.map((cell, colIndex) => (
-                    <Cell
-                        key={`${rowIndex}-${colIndex}`}
-                        value={cell}
-                        onClick={() =>
-                            onCellClick(rowIndex, colIndex)
-                        }
-                    />
-                ))
+        <div>
+            {board.map(
+                (row, rowIndex) => (
+                    <div
+                        key={rowIndex}
+                        className="flex"
+                    >
+                        {row.map(
+                            (
+                                cell,
+                                colIndex
+                            ) => (
+                                <Cell
+                                    key={colIndex}
+                                    value={cell}
+                                    onClick={() =>
+                                        onMove(
+                                            rowIndex,
+                                            colIndex
+                                        )
+                                    }
+                                />
+                            )
+                        )}
+                    </div>
+                )
             )}
         </div>
     );

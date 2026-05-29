@@ -9,9 +9,14 @@ export default function Home() {
     const [roomCode, setRoomCode] = useState("");
 
     async function handleCreate() {
-        const roomId = await createRoom();
+        try {
+            const roomId = await createRoom();
 
-        navigate(`/game/${roomId}?player=X`);
+            navigate(`/game/${roomId}?player=X`);
+        } catch (err) {
+            console.error(err);
+            alert(err.message || "Không thể tạo room. Vui lòng kiểm tra cấu hình Firebase.");
+        }
     }
 
     async function handleJoin() {

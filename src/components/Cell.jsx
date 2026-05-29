@@ -3,11 +3,20 @@ export default function Cell({
     onClick,
 }) {
     return (
-        <div
-            className={`cell ${value || ""}`}
+        <button
             onClick={onClick}
+            className="
+        w-8
+        h-8
+        border
+        border-gray-400
+        flex
+        items-center
+        justify-center
+        text-sm
+      "
         >
             {value}
-        </div>
+        </button>
     );
 }
