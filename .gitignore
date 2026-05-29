@@ -1,0 +1,84 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+# ============================
+# Dependencies
+# ============================
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# ============================
+# Environment Variables - QUAN TRỌNG!
+# ============================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.local
+
+# ============================
+# Build Output
+# ============================
+dist/
+dist-ssr/
+build/
+*.tgz
+
+# ============================
+# Editor
+# ============================
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-*
+
+# ============================
+# OS
+# ============================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ============================
+# Logs
+# ============================
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# ============================
+# Testing
+# ============================
+coverage/
+
+# ============================
+# Misc
+# ============================
+*.log
