@@ -4,17 +4,23 @@ import {
     updateDoc,
 } from "firebase/firestore";
 
-import { db } from "../firebase/firebase";
+import { db, auth, authReady } from "../firebase/firebase";
 
 export async function joinRoom(
     roomId,
     uid
 ) {
+    await authReady;
     const roomRef = doc(
         db,
         "rooms",
         roomId
     );
+    const userUid = uid ?? auth.currentUser?.uid;
+
+    if (!userUid) {
+        throw new Error("Không tìm thấy người dùng Firebase để join room.");
+    }
 
     const snap = await getDoc(roomRef);
 
@@ -33,6 +39,6 @@ export async function joinRoom(
     }
 
     await updateDoc(roomRef, {
-        "players.O": uid,
+        "players.O": userUid,
     });
 }

@@ -5,20 +5,33 @@ import {
 
 import {
     subscribeRoom,
-} from "../services/subscribeRoom";
+} from "../services/subcribeRoom";
 
 export function useRoom(roomId) {
     const [room, setRoom] =
         useState(null);
 
     useEffect(() => {
-        const unsub =
-            subscribeRoom(
-                roomId,
-                setRoom
-            );
+        let unsub;
+        let mounted = true;
 
-        return () => unsub();
+        subscribeRoom(
+            roomId,
+            (data) => {
+                if (mounted) {
+                    setRoom(data);
+                }
+            }
+        ).then((unsubscribe) => {
+            unsub = unsubscribe;
+        });
+
+        return () => {
+            mounted = false;
+            if (typeof unsub === "function") {
+                unsub();
+            }
+        };
     }, [roomId]);
 
     return room;

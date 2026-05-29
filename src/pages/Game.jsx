@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useSearchParams, useParams } from "react-router-dom";
 
 import Board from "../components/Board";
 
-import { listenRoom } from "../services/listenRoom";
+import { useRoom } from "../hooks/useRoom";
+
 import { makeMove } from "../services/makeMove";
 
 export default function Game() {
@@ -13,28 +13,35 @@ export default function Game() {
 
     const player = searchParams.get("player");
 
-    const [board, setBoard] = useState([]);
-    const [currentPlayer, setCurrentPlayer] = useState("X");
-    const [winner, setWinner] = useState(null);
+    const room = useRoom(roomId);
 
-    useEffect(() => {
-        const unsubscribe = listenRoom(roomId, (data) => {
-            setBoard(data.board);
-            setCurrentPlayer(data.currentPlayer);
-            setWinner(data.winner);
-        });
-
-        return () => unsubscribe();
-    }, [roomId]);
-
-    async function handleClick(row, col) {
-        if (winner) return;
-
-        await makeMove(roomId, row, col, player);
+    if (!room) {
+        return (
+            <div className="p-4">
+                Loading...
+            </div>
+        );
     }
 
-    if (board.length === 0) {
-        return <div>Loading...</div>;
+    const {
+        moves,
+        currentPlayer,
+        winner,
+        players,
+    } = room;
+
+    async function handleMove(
+        row,
+        col
+    ) {
+        if (winner) return;
+
+        await makeMove({
+            roomId,
+            row,
+            col,
+            player,
+        });
     }
 
     return (
@@ -51,6 +58,20 @@ export default function Game() {
                 Turn: {currentPlayer}
             </h2>
 
+            <h2 className="mb-4">
+                Player X:{" "}
+                {players?.X
+                    ? "Connected"
+                    : "Waiting"}
+            </h2>
+
+            <h2 className="mb-4">
+                Player O:{" "}
+                {players?.O
+                    ? "Connected"
+                    : "Waiting"}
+            </h2>
+
             {winner && (
                 <h2 className="text-xl mb-4">
                     Winner: {winner}
@@ -58,8 +79,8 @@ export default function Game() {
             )}
 
             <Board
-                board={board}
-                onCellClick={handleClick}
+                moves={moves}
+                onMove={handleMove}
             />
         </div>
     );

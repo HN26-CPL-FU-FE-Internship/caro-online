@@ -1,7 +1,7 @@
 import { initializeApp } from "firebase/app";
 
 import {
-  getFirestore,
+  getFirestore
 } from "firebase/firestore";
 
 import {
@@ -21,10 +21,44 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
+const missingFirebaseConfig = Object.entries(firebaseConfig).filter(
+  ([, value]) => !value
+);
+
+console.log("Firebase config:", firebaseConfig);
+console.log("Firebase env values:", {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+});
+
+if (missingFirebaseConfig.length > 0) {
+  const missingKeys = missingFirebaseConfig.map(([key]) => key);
+  const err = new Error(
+    `Missing Firebase config values: ${missingKeys.join(", ")}`
+  );
+  console.error(err);
+  throw err;
+}
+
 const app = initializeApp(firebaseConfig);
 
 export const db = getFirestore(app);
 
 export const auth = getAuth(app);
 
-signInAnonymously(auth).catch(console.error);
+export const authReady = signInAnonymously(auth)
+  .then((userCredential) => {
+    console.log(
+      "Firebase anonymous sign-in successful",
+      userCredential.user.uid
+    );
+    return userCredential.user;
+  })
+  .catch((err) => {
+    console.error("Firebase anonymous sign-in failed:", err);
+    throw err;
+  });

@@ -3,7 +3,7 @@ import {
     runTransaction,
 } from "firebase/firestore";
 
-import { db } from "../firebase/firebase";
+import { db, authReady } from "../firebase/firebase";
 
 import {
     createBoard,
@@ -19,6 +19,7 @@ export async function makeMove({
     col,
     player,
 }) {
+    await authReady;
     const roomRef = doc(
         db,
         "rooms",

@@ -3,12 +3,14 @@ import {
     onSnapshot,
 } from "firebase/firestore";
 
-import { db } from "../firebase/firebase";
+import { db, authReady } from "../firebase/firebase";
 
-export function subscribeRoom(
+export async function subscribeRoom(
     roomId,
     callback
 ) {
+    await authReady;
+
     return onSnapshot(
         doc(db, "rooms", roomId),
         (snapshot) => {
